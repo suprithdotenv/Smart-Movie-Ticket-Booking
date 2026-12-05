@@ -89,6 +89,28 @@ const categories = [
   'Animation', 'Drama'
 ]
 
+const seatPrices = {
+  Silver: 200,
+  Gold: 250,
+  Premium: 300
+}
+
+const occupiedSeats = [
+  'A3', 'A4', 'B6', 'C2', 'C7',
+  'D4', 'E5', 'F2', 'F6', 'G3', 'H7'
+]
+
+const seatRows = [
+  { row: 'A', category: 'Silver' },
+  { row: 'B', category: 'Silver' },
+  { row: 'C', category: 'Gold' },
+  { row: 'D', category: 'Gold' },
+  { row: 'E', category: 'Gold' },
+  { row: 'F', category: 'Premium' },
+  { row: 'G', category: 'Premium' },
+  { row: 'H', category: 'Premium' }
+]
+
 function App() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
@@ -96,6 +118,9 @@ function App() {
   const [selectedMovie, setSelectedMovie] = useState(null)
   const [selectedTime, setSelectedTime] = useState('06:30 PM')
   const [showFavorites, setShowFavorites] = useState(false)
+
+  const [bookingStep, setBookingStep] = useState('details')
+  const [selectedSeats, setSelectedSeats] = useState([])
 
   const filteredMovies = movies.filter(movie => {
     const matchesSearch =
@@ -121,7 +146,34 @@ function App() {
   function openBooking(movie) {
     setSelectedMovie(movie)
     setSelectedTime('06:30 PM')
+    setSelectedSeats([])
+    setBookingStep('details')
   }
+
+  function closeBooking() {
+    setSelectedMovie(null)
+    setSelectedSeats([])
+    setBookingStep('details')
+  }
+
+  function toggleSeat(seat, category) {
+    if (occupiedSeats.includes(seat)) return
+
+    setSelectedSeats(previous => {
+      const exists = previous.some(item => item.seat === seat)
+
+      if (exists) {
+        return previous.filter(item => item.seat !== seat)
+      }
+
+      return [...previous, { seat, category }]
+    })
+  }
+
+  const totalAmount = selectedSeats.reduce(
+    (total, seat) => total + seatPrices[seat.category],
+    0
+  )
 
   return (
     <div className="app">
@@ -147,7 +199,10 @@ function App() {
             <span>⌖</span> Bengaluru
           </button>
 
-          <button className="sign-in-btn">
+          <button
+            className="sign-in-btn"
+            onClick={() => alert('Login feature will be added soon!')}
+          >
             Sign In <span>↗</span>
           </button>
         </div>
@@ -387,62 +442,387 @@ function App() {
       {selectedMovie && (
         <div
           className="modal-backdrop"
-          onClick={() => setSelectedMovie(null)}
+          onClick={closeBooking}
+          style={{
+            overflowY: 'auto',
+            padding: '20px'
+          }}
         >
           <div
             className="booking-modal"
             onClick={e => e.stopPropagation()}
+            style={{
+              width: 'min(650px, 100%)',
+              maxHeight: '90vh',
+              overflowY: 'auto'
+            }}
           >
             <button
               className="modal-close"
-              onClick={() => setSelectedMovie(null)}
+              onClick={closeBooking}
             >
               ×
             </button>
 
-            <span className="section-label">BOOK YOUR EXPERIENCE</span>
+            {/* STEP 1: MOVIE DETAILS */}
 
-            <h2>{selectedMovie.title}</h2>
-            <p className="modal-description">
-              {selectedMovie.description}
-            </p>
+            {bookingStep === 'details' && (
+              <>
+                <span className="section-label">
+                  BOOK YOUR EXPERIENCE
+                </span>
 
-            <div className="modal-meta">
-              <span>★ {selectedMovie.rating}</span>
-              <span>{selectedMovie.genre}</span>
-              <span>{selectedMovie.duration}</span>
-            </div>
+                <h2>{selectedMovie.title}</h2>
 
-            <h3>Select a showtime</h3>
+                <p className="modal-description">
+                  {selectedMovie.description}
+                </p>
 
-            <div className="time-options">
-              {['10:00 AM', '01:30 PM', '06:30 PM', '09:30 PM'].map(time => (
+                <div className="modal-meta">
+                  <span>★ {selectedMovie.rating}</span>
+                  <span>{selectedMovie.genre}</span>
+                  <span>{selectedMovie.duration}</span>
+                </div>
+
+                <h3>Select a showtime</h3>
+
+                <div className="time-options">
+                  {['10:00 AM', '01:30 PM', '06:30 PM', '09:30 PM'].map(time => (
+                    <button
+                      key={time}
+                      className={
+                        selectedTime === time ? 'time-btn chosen' : 'time-btn'
+                      }
+                      onClick={() => setSelectedTime(time)}
+                    >
+                      {time}
+                    </button>
+                  ))}
+                </div>
+
                 <button
-                  key={time}
-                  className={
-                    selectedTime === time ? 'time-btn chosen' : 'time-btn'
-                  }
-                  onClick={() => setSelectedTime(time)}
+                  className="confirm-btn"
+                  onClick={() => setBookingStep('seats')}
                 >
-                  {time}
+                  Continue to seat selection ↗
                 </button>
-              ))}
-            </div>
 
-            <button
-              className="confirm-btn"
-              onClick={() =>
-                alert(
-                  `Selected ${selectedMovie.title} at ${selectedTime}. Seat selection will be added next!`
-                )
-              }
-            >
-              Continue to seat selection ↗
-            </button>
+                <p className="modal-note">
+                  Select your preferred showtime to continue.
+                </p>
+              </>
+            )}
 
-            <p className="modal-note">
-              Demo booking only. No payment will be processed.
-            </p>
+            {/* STEP 2: SEAT SELECTION */}
+
+            {bookingStep === 'seats' && (
+              <div style={{ color: '#fff' }}>
+
+                <span className="section-label">
+                  STEP 2 — CHOOSE YOUR SEATS
+                </span>
+
+                <h2 style={{ marginTop: '10px' }}>
+                  Select your <span style={{ color: '#a78bfa' }}>seats.</span>
+                </h2>
+
+                <p style={{ color: '#aaa', marginBottom: '22px' }}>
+                  {selectedMovie.title} • {selectedTime}
+                </p>
+
+                {/* SCREEN */}
+
+                <div style={{
+                  width: '85%',
+                  margin: '20px auto 35px',
+                  textAlign: 'center'
+                }}>
+                  <div style={{
+                    height: '7px',
+                    borderRadius: '50%',
+                    background: 'linear-gradient(90deg, transparent, #a78bfa, transparent)',
+                    boxShadow: '0 5px 20px #8b5cf680',
+                    marginBottom: '12px'
+                  }} />
+                  <span style={{
+                    fontSize: '11px',
+                    letterSpacing: '5px',
+                    color: '#aaa'
+                  }}>
+                    SCREEN THIS WAY
+                  </span>
+                </div>
+
+                {/* SEAT GRID */}
+
+                <div style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '13px',
+                  alignItems: 'center',
+                  overflowX: 'auto'
+                }}>
+                  {seatRows.map(({ row, category }) => (
+                    <div
+                      key={row}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '7px'
+                      }}
+                    >
+                      <span style={{
+                        width: '18px',
+                        color: '#aaa',
+                        fontSize: '13px'
+                      }}>
+                        {row}
+                      </span>
+
+                      {Array.from({ length: 8 }, (_, index) => {
+                        const seat = `${row}${index + 1}`
+                        const occupied = occupiedSeats.includes(seat)
+                        const selected = selectedSeats.some(
+                          item => item.seat === seat
+                        )
+
+                        return (
+                          <button
+                            key={seat}
+                            disabled={occupied}
+                            onClick={() => toggleSeat(seat, category)}
+                            title={`${seat} - ${category} - ₹${seatPrices[category]}`}
+                            style={{
+                              width: '30px',
+                              height: '30px',
+                              borderRadius: '7px 7px 3px 3px',
+                              border: selected
+                                ? '1px solid #a78bfa'
+                                : '1px solid transparent',
+                              background: occupied
+                                ? '#393943'
+                                : selected
+                                  ? '#8b5cf6'
+                                  : category === 'Silver'
+                                    ? '#237b69'
+                                    : category === 'Gold'
+                                      ? '#a77a36'
+                                      : '#4263a8',
+                              color: '#fff',
+                              fontSize: '10px',
+                              cursor: occupied ? 'not-allowed' : 'pointer',
+                              opacity: occupied ? 0.45 : 1,
+                              transition: '0.2s'
+                            }}
+                          >
+                            {index + 1}
+                          </button>
+                        )
+                      })}
+
+                      <span style={{
+                        width: '18px',
+                        color: '#aaa',
+                        fontSize: '13px'
+                      }}>
+                        {row}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* LEGEND */}
+
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  flexWrap: 'wrap',
+                  gap: '15px',
+                  margin: '28px 0'
+                }}>
+                  {[
+                    { color: '#237b69', label: 'Available' },
+                    { color: '#8b5cf6', label: 'Selected' },
+                    { color: '#393943', label: 'Occupied' }
+                  ].map(item => (
+                    <div key={item.label} style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      fontSize: '11px',
+                      color: '#bbb'
+                    }}>
+                      <span style={{
+                        width: '12px',
+                        height: '12px',
+                        borderRadius: '3px',
+                        background: item.color
+                      }} />
+                      {item.label}
+                    </div>
+                  ))}
+                </div>
+
+                {/* PRICE CATEGORY */}
+
+                <div style={{
+                  borderTop: '1px solid #333',
+                  borderBottom: '1px solid #333',
+                  padding: '15px 0',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '12px'
+                }}>
+                  {Object.entries(seatPrices).map(([name, price]) => (
+                    <div key={name} style={{
+                      color: '#ddd',
+                      fontSize: '12px'
+                    }}>
+                      <div>{name}</div>
+                      <strong style={{ color: '#a78bfa' }}>
+                        ₹{price}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+
+                {/* BOOKING SUMMARY */}
+
+                <div style={{
+                  background: '#202033',
+                  borderRadius: '12px',
+                  padding: '17px',
+                  marginTop: '18px'
+                }}>
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    marginBottom: '10px',
+                    color: '#ccc',
+                    fontSize: '13px'
+                  }}>
+                    <span>Selected seats</span>
+                    <strong>
+                      {selectedSeats.length > 0
+                        ? selectedSeats.map(item => item.seat).join(', ')
+                        : 'None'}
+                    </strong>
+                  </div>
+
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    color: '#fff',
+                    fontSize: '17px'
+                  }}>
+                    <strong>Total amount</strong>
+                    <strong style={{ color: '#a78bfa' }}>
+                      ₹{totalAmount}
+                    </strong>
+                  </div>
+                </div>
+
+                <button
+                  className="confirm-btn"
+                  disabled={selectedSeats.length === 0}
+                  onClick={() => setBookingStep('confirmed')}
+                  style={{
+                    marginTop: '20px',
+                    opacity: selectedSeats.length === 0 ? 0.5 : 1,
+                    cursor: selectedSeats.length === 0 ? 'not-allowed' : 'pointer'
+                  }}
+                >
+                  Confirm seats ↗
+                </button>
+
+                <button
+                  onClick={() => setBookingStep('details')}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    marginTop: '8px',
+                    border: '1px solid #555',
+                    borderRadius: '8px',
+                    color: '#ddd',
+                    background: 'transparent',
+                    cursor: 'pointer'
+                  }}
+                >
+                  ← Back to showtime
+                </button>
+              </div>
+            )}
+
+            {/* STEP 3: CONFIRMATION */}
+
+            {bookingStep === 'confirmed' && (
+              <div style={{
+                textAlign: 'center',
+                color: '#fff',
+                padding: '20px 5px'
+              }}>
+                <div style={{
+                  width: '65px',
+                  height: '65px',
+                  borderRadius: '50%',
+                  background: '#237b69',
+                  display: 'grid',
+                  placeItems: 'center',
+                  fontSize: '32px',
+                  margin: '0 auto 20px'
+                }}>
+                  ✓
+                </div>
+
+                <span className="section-label">
+                  BOOKING SUMMARY
+                </span>
+
+                <h2 style={{ margin: '15px 0' }}>
+                  Your seats are <span style={{ color: '#a78bfa' }}>selected!</span>
+                </h2>
+
+                <p style={{ color: '#aaa' }}>
+                  Here is your demo booking summary.
+                </p>
+
+                <div style={{
+                  background: '#202033',
+                  borderRadius: '12px',
+                  padding: '20px',
+                  textAlign: 'left',
+                  margin: '25px 0'
+                }}>
+                  <p><strong>Movie:</strong> {selectedMovie.title}</p>
+                  <p><strong>Showtime:</strong> {selectedTime}</p>
+                  <p><strong>Seats:</strong> {selectedSeats.map(item => item.seat).join(', ')}</p>
+                  <p><strong>Tickets:</strong> {selectedSeats.length}</p>
+                  <h2 style={{
+                    color: '#a78bfa',
+                    marginTop: '18px'
+                  }}>
+                    Total: ₹{totalAmount}
+                  </h2>
+                </div>
+
+                <p style={{
+                  color: '#aaa',
+                  fontSize: '12px',
+                  marginBottom: '20px'
+                }}>
+                  This is a frontend demo. No actual tickets have been booked and no payment has been made.
+                </p>
+
+                <button
+                  className="confirm-btn"
+                  onClick={closeBooking}
+                >
+                  Back to movies ↗
+                </button>
+              </div>
+            )}
+
           </div>
         </div>
       )}

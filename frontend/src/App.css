@@ -1387,3 +1387,37 @@ a {
     flex-direction: row;
   }
 }
+
+/* DOWNLOADABLE DEMO RECEIPT AND TICKET */
+
+.confirmation-downloads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.confirmation-downloads .confirm-btn {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  padding: 13px 10px;
+  font-size: 11px;
+}
+
+.confirmation-downloads .download-secondary {
+  color: #ded6ff;
+  background: #171f35;
+  border: 1px solid rgba(164, 138, 255, 0.35);
+}
+
+.booking-id-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 480px) {
+  .confirmation-downloads {
+    grid-template-columns: 1fr;
+  }
+}

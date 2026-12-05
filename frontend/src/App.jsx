@@ -40,6 +40,20 @@ function getSeatCategory(row) {
   return "Premium";
 }
 
+function createBookingId() {
+  return `CB${Date.now().toString().slice(-8)}${Math.floor(Math.random() * 90 + 10)}`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
+}
+
 function App() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -54,6 +68,7 @@ function App() {
 
   // Demo payment state
   const [paymentMethod, setPaymentMethod] = useState("UPI");
+  const [bookingId, setBookingId] = useState("");
 
   const filteredMovies = movies.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(search.toLowerCase());
@@ -77,6 +92,7 @@ function App() {
     setSelectedTime("");
     setSelectedSeats([]);
     setPaymentMethod("UPI");
+    setBookingId("");
     setBookingStep("cinema");
   };
 
@@ -86,6 +102,7 @@ function App() {
     setSelectedTime("");
     setSelectedSeats([]);
     setPaymentMethod("UPI");
+    setBookingId("");
     setBookingStep("cinema");
   };
 
@@ -104,6 +121,352 @@ function App() {
       total + seatPrices[getSeatCategory(seat[0])],
     0
   );
+
+  // Plays a short success tone after the demo payment button is clicked.
+  const playSuccessSound = () => {
+    try {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContextClass) return;
+
+      const audioContext = new AudioContextClass();
+
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+
+      const now = audioContext.currentTime;
+
+      [523.25, 659.25, 783.99].forEach((frequency, index) => {
+        const startTime = now + index * 0.13;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, startTime);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.12, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.22);
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.24);
+      });
+
+      setTimeout(() => {
+        audioContext.close();
+      }, 900);
+    } catch (error) {
+      console.warn("Success sound could not play:", error);
+    }
+  };
+
+  // Completes the local demo payment. No real payment is processed.
+  const completeDemoPayment = () => {
+    const newBookingId = createBookingId();
+
+    setBookingId(newBookingId);
+    playSuccessSound();
+    setBookingStep("confirmed");
+  };
+
+  // Creates a printable HTML receipt or ticket and downloads it.
+  const downloadBookingDocument = (type) => {
+    if (!bookingId || !selectedMovie || !selectedCinema) return;
+
+    const isTicket = type === "ticket";
+    const documentTitle = isTicket
+      ? "CineBook Movie Ticket"
+      : "CineBook Payment Receipt";
+
+    const safeBookingId = escapeHtml(bookingId);
+    const safeMovie = escapeHtml(selectedMovie.title);
+    const safeCinema = escapeHtml(selectedCinema.name);
+    const safeArea = escapeHtml(selectedCinema.area);
+    const safeLocation = escapeHtml(selectedCinema.location);
+    const safeTime = escapeHtml(selectedTime);
+    const safeSeats = escapeHtml(selectedSeats.join(", "));
+    const safePaymentMethod = escapeHtml(paymentMethod);
+    const safeTotal = escapeHtml(`₹${totalAmount}`);
+    const safeTicketCount = escapeHtml(selectedSeats.length);
+    const generatedDate = escapeHtml(new Date().toLocaleString("en-IN"));
+
+    const receiptRows = `
+      <div class="detail-row"><span>Movie</span><strong>${safeMovie}</strong></div>
+      <div class="detail-row"><span>Cinema</span><strong>${safeCinema}</strong></div>
+      <div class="detail-row"><span>Area</span><strong>${safeArea}</strong></div>
+      <div class="detail-row"><span>Location</span><strong>${safeLocation}</strong></div>
+      <div class="detail-row"><span>Showtime</span><strong>${safeTime}</strong></div>
+      <div class="detail-row"><span>Seats</span><strong>${safeSeats}</strong></div>
+      <div class="detail-row"><span>Tickets</span><strong>${safeTicketCount}</strong></div>
+      <div class="detail-row"><span>Payment method</span><strong>${safePaymentMethod}</strong></div>
+      <div class="detail-row total-row"><span>Total amount</span><strong>${safeTotal}</strong></div>
+    `;
+
+    const ticketRows = `
+      <div class="detail-row"><span>Cinema</span><strong>${safeCinema}</strong></div>
+      <div class="detail-row"><span>Location</span><strong>${safeArea}, ${safeLocation}</strong></div>
+      <div class="detail-row"><span>Date generated</span><strong>${generatedDate}</strong></div>
+      <div class="detail-row"><span>Showtime</span><strong>${safeTime}</strong></div>
+      <div class="detail-row"><span>Seats</span><strong>${safeSeats}</strong></div>
+      <div class="detail-row"><span>Tickets</span><strong>${safeTicketCount}</strong></div>
+      <div class="detail-row total-row"><span>Total</span><strong>${safeTotal}</strong></div>
+    `;
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${documentTitle} - ${safeBookingId}</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 35px 16px;
+      background: #eef0f6;
+      color: #20243a;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .document {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 34px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 12px 40px rgba(20, 25, 50, 0.10);
+    }
+
+    .brand {
+      color: #5550a8;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .brand span {
+      color: #20243a;
+    }
+
+    .document-label {
+      margin-top: 30px;
+      color: #777b91;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 8px 0;
+      font-size: 27px;
+    }
+
+    .booking-id {
+      margin: 20px 0;
+      padding: 14px;
+      background: #f2f1ff;
+      border-radius: 10px;
+      color: #4d478f;
+      font-size: 13px;
+    }
+
+    .booking-id strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 19px;
+      letter-spacing: 1px;
+    }
+
+    .movie-name {
+      margin: 24px 0 18px;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 13px 0;
+      border-bottom: 1px solid #ececf2;
+      font-size: 14px;
+    }
+
+    .detail-row span {
+      color: #777b91;
+    }
+
+    .detail-row strong {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .total-row {
+      margin-top: 8px;
+      color: #28234e;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .total-row span {
+      color: #28234e;
+    }
+
+    .demo-warning {
+      margin-top: 25px;
+      padding: 14px;
+      border: 1px solid #f0d7a0;
+      border-radius: 9px;
+      background: #fff8e8;
+      color: #78551b;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .decorative-code {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 116px;
+      height: 116px;
+      margin: 25px auto 8px;
+      padding: 9px;
+      border: 5px solid #27243d;
+      background:
+        repeating-conic-gradient(#27243d 0% 25%, #fff 0% 50%)
+        0 0 / 12px 12px;
+    }
+
+    .decorative-code span {
+      padding: 5px;
+      background: white;
+      color: #27243d;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .code-caption {
+      color: #777b91;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 25px;
+      color: #8b8da0;
+      font-size: 11px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .print-button {
+      display: block;
+      margin: 22px auto 0;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 8px;
+      background: #514ba2;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: white;
+      }
+
+      .document {
+        max-width: none;
+        padding: 15px;
+        box-shadow: none;
+      }
+
+      .print-button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="document">
+    <div class="brand">CINE<span>BOOK</span>.</div>
+
+    <div class="document-label">${isTicket ? "Your movie details" : "Payment details"}</div>
+    <h1>${documentTitle}</h1>
+
+    <div class="booking-id">
+      Demo Booking ID
+      <strong>${safeBookingId}</strong>
+    </div>
+
+    <div class="movie-name">${safeMovie}</div>
+
+    ${isTicket ? ticketRows : receiptRows}
+
+    ${isTicket ? `
+      <div class="decorative-code">
+        <span>DEMO<br />ONLY</span>
+      </div>
+      <div class="code-caption">Decorative demo graphic — not a scannable QR code</div>
+    ` : `
+      <div class="detail-row">
+        <span>Demo transaction reference</span>
+        <strong>${safeBookingId}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Generated on</span>
+        <strong>${generatedDate}</strong>
+      </div>
+    `}
+
+    <div class="demo-warning">
+      <strong>DEMO ONLY</strong><br />
+      This document was generated by the CineBook demonstration website.
+      No real payment was processed and no actual cinema reservation was made.
+      This is not a valid cinema entry ticket or proof of payment.
+    </div>
+
+    <div class="footer">
+      Made for the love of cinema.<br />
+      © 2026 CINEBOOK
+    </div>
+
+    <button class="print-button" onclick="window.print()">
+      Print / Save as PDF
+    </button>
+  </main>
+</body>
+</html>`;
+
+    const blob = new Blob([html], {
+      type: "text/html;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `CineBook-${type}-${bookingId}.html`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
     <div className="app">
@@ -617,7 +980,7 @@ function App() {
                   <button
                     className="confirm-btn"
                     disabled={!paymentMethod}
-                    onClick={() => setBookingStep("confirmed")}
+                    onClick={completeDemoPayment}
                   >
                     Pay ₹{totalAmount}
                   </button>
@@ -631,13 +994,18 @@ function App() {
               <div className="confirmation">
                 <div className="success-icon">✓</div>
 
-                <h2>Payment Successful!</h2>
+                <h2>Demo Payment Successful!</h2>
 
                 <p>
-                  Your demo payment was successful. Your booking is confirmed.
+                  Your demo payment flow is complete. This is not an actual cinema reservation.
                 </p>
 
                 <div className="booking-summary">
+                  <div className="summary-row booking-id-row">
+                    <span>Demo Booking ID</span>
+                    <strong>{bookingId}</strong>
+                  </div>
+
                   <div className="summary-row">
                     <span>Movie</span>
                     <strong>{selectedMovie.title}</strong>
@@ -682,6 +1050,22 @@ function App() {
                 <p className="muted">
                   Demo transaction only. No real money was charged and no actual reservation was made.
                 </p>
+
+                <div className="confirmation-downloads">
+                  <button
+                    className="confirm-btn"
+                    onClick={() => downloadBookingDocument("receipt")}
+                  >
+                    ↓ Download Receipt
+                  </button>
+
+                  <button
+                    className="confirm-btn download-secondary"
+                    onClick={() => downloadBookingDocument("ticket")}
+                  >
+                    ↓ Download Ticket
+                  </button>
+                </div>
 
                 <button
                   className="confirm-btn"

@@ -1388,36 +1388,243 @@ a {
   }
 }
 
-/* DOWNLOADABLE DEMO RECEIPT AND TICKET */
+/* =========================================
+   CINEBOOK — SIGN IN / PROFILE MODAL
+   ========================================= */
 
-.confirmation-downloads {
+.account-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 5, 15, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: fadeIn .2s ease;
+}
+
+.account-modal {
+  position: relative;
+  width: min(100%, 440px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 38px;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(128, 85, 237, .16),
+      transparent 40%
+    ),
+    linear-gradient(145deg, #19213a, #0e1425);
+  border: 1px solid rgba(164, 138, 255, .28);
+  border-radius: 18px;
+  box-shadow: 0 25px 90px rgba(0, 0, 0, .6);
+  text-align: left;
+  animation: accountAppear .3s ease both;
+}
+
+@keyframes accountAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.account-modal .modal-close {
+  position: absolute;
+  top: 17px;
+  right: 18px;
+  width: 32px;
+  height: 32px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 14px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  font-size: 23px;
+  line-height: 1;
+  transition: background .2s;
 }
 
-.confirmation-downloads .confirm-btn {
+.account-modal .modal-close:hover {
+  background: rgba(255, 255, 255, .14);
+}
+
+.account-brand {
+  font-family: 'Outfit', sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 34px;
+}
+
+.account-brand span {
+  color: #a58aff;
+}
+
+.account-brand i {
+  color: #438aff;
+  font-style: normal;
+}
+
+.account-modal .section-label {
+  display: block;
+  margin-bottom: 13px;
+  color: #a58aff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.account-modal h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -.7px;
+  margin: 0 0 12px;
+  color: #f6f5ff;
+}
+
+.account-description {
+  color: #a4aec7;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 27px;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
   width: 100%;
-  margin: 0;
-  min-width: 0;
-  padding: 13px 10px;
+}
+
+.account-form label {
+  display: block;
+  color: #d8dcef;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.account-form input {
+  display: block;
+  width: 100%;
+  height: 49px;
+  padding: 0 15px;
+  color: #f6f5ff;
+  background: #0b1224;
+  border: 1px solid rgba(174, 181, 220, .2);
+  border-radius: 8px;
+  outline: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  transition: border .2s, box-shadow .2s;
+}
+
+.account-form input::placeholder {
+  color: #727e9b;
+}
+
+.account-form input:focus {
+  border-color: #9565ff;
+  box-shadow: 0 0 0 3px rgba(149, 101, 255, .13);
+}
+
+.account-modal .account-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 49px;
+  margin: 12px 0 0;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #8055ed, #438aff);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 7px 24px rgba(111, 90, 255, .2);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.account-modal .account-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(111, 90, 255, .35);
+}
+
+.account-footnote {
+  margin-top: 19px;
+  color: #818ca7;
+  font-size: 10px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.sign-in-error {
+  color: #ff9da9;
   font-size: 11px;
+  margin: 2px 0;
+  line-height: 1.5;
 }
 
-.confirmation-downloads .download-secondary {
-  color: #ded6ff;
-  background: #171f35;
-  border: 1px solid rgba(164, 138, 255, 0.35);
+.account-profile {
+  padding: 17px;
+  background: #11192d;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: #cbd3e9;
+  font-size: 13px;
+  line-height: 1.8;
 }
 
-.booking-id-row {
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+.account-profile strong {
+  color: #bca8ff;
+}
+
+.account-modal .account-signout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #dfe3f3;
+  font-size: 12px;
+}
+
+.account-modal .account-signout:hover {
+  background: rgba(255, 255, 255, .07);
 }
 
 @media (max-width: 480px) {
-  .confirmation-downloads {
-    grid-template-columns: 1fr;
+  .account-backdrop {
+    padding: 15px;
+  }
+
+  .account-modal {
+    padding: 30px 23px;
+  }
+
+  .account-modal h2 {
+    font-size: 26px;
+  }
+
+  .account-brand {
+    font-size: 23px;
+    margin-bottom: 28px;
   }
 }

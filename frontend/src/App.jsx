@@ -70,6 +70,40 @@ function App() {
   const [paymentMethod, setPaymentMethod] = useState("UPI");
   const [bookingId, setBookingId] = useState("");
 
+  // Local demo profile state
+  const [showSignIn, setShowSignIn] = useState(false);
+  const [signInName, setSignInName] = useState("");
+  const [signInError, setSignInError] = useState("");
+  const [userProfile, setUserProfile] = useState(null);
+
+  const handleSignIn = (event) => {
+    event.preventDefault();
+
+    const name = signInName.trim();
+
+    if (!name) {
+      setSignInError("Please enter a display name.");
+      return;
+    }
+
+    setUserProfile({ name });
+    setSignInError("");
+    setShowSignIn(false);
+    setSignInName("");
+  };
+
+  const openSignIn = () => {
+    setSignInError("");
+    setShowSignIn(true);
+  };
+
+  const handleSignOut = () => {
+    setUserProfile(null);
+    setSignInName("");
+    setSignInError("");
+    setShowSignIn(false);
+  };
+
   const filteredMovies = movies.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === "All" || movie.genre === category;
@@ -224,10 +258,7 @@ function App() {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${documentTitle} - ${safeBookingId}</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 35px 16px;
@@ -235,7 +266,6 @@ function App() {
       color: #20243a;
       font-family: Arial, Helvetica, sans-serif;
     }
-
     .document {
       max-width: 620px;
       margin: 0 auto;
@@ -244,18 +274,13 @@ function App() {
       border-radius: 18px;
       box-shadow: 0 12px 40px rgba(20, 25, 50, 0.10);
     }
-
     .brand {
       color: #5550a8;
       font-size: 25px;
       font-weight: 800;
       letter-spacing: 1px;
     }
-
-    .brand span {
-      color: #20243a;
-    }
-
+    .brand span { color: #20243a; }
     .document-label {
       margin-top: 30px;
       color: #777b91;
@@ -264,12 +289,7 @@ function App() {
       letter-spacing: 2px;
       text-transform: uppercase;
     }
-
-    h1 {
-      margin: 8px 0;
-      font-size: 27px;
-    }
-
+    h1 { margin: 8px 0; font-size: 27px; }
     .booking-id {
       margin: 20px 0;
       padding: 14px;
@@ -278,20 +298,17 @@ function App() {
       color: #4d478f;
       font-size: 13px;
     }
-
     .booking-id strong {
       display: block;
       margin-top: 5px;
       font-size: 19px;
       letter-spacing: 1px;
     }
-
     .movie-name {
       margin: 24px 0 18px;
       font-size: 21px;
       font-weight: 800;
     }
-
     .detail-row {
       display: flex;
       justify-content: space-between;
@@ -300,27 +317,18 @@ function App() {
       border-bottom: 1px solid #ececf2;
       font-size: 14px;
     }
-
-    .detail-row span {
-      color: #777b91;
-    }
-
+    .detail-row span { color: #777b91; }
     .detail-row strong {
       text-align: right;
       overflow-wrap: anywhere;
     }
-
     .total-row {
       margin-top: 8px;
       color: #28234e;
       font-size: 17px;
       font-weight: 800;
     }
-
-    .total-row span {
-      color: #28234e;
-    }
-
+    .total-row span { color: #28234e; }
     .demo-warning {
       margin-top: 25px;
       padding: 14px;
@@ -331,7 +339,6 @@ function App() {
       font-size: 12px;
       line-height: 1.6;
     }
-
     .decorative-code {
       display: flex;
       justify-content: center;
@@ -345,7 +352,6 @@ function App() {
         repeating-conic-gradient(#27243d 0% 25%, #fff 0% 50%)
         0 0 / 12px 12px;
     }
-
     .decorative-code span {
       padding: 5px;
       background: white;
@@ -354,13 +360,11 @@ function App() {
       font-weight: 800;
       text-align: center;
     }
-
     .code-caption {
       color: #777b91;
       font-size: 10px;
       text-align: center;
     }
-
     .footer {
       margin-top: 25px;
       color: #8b8da0;
@@ -368,7 +372,6 @@ function App() {
       line-height: 1.6;
       text-align: center;
     }
-
     .print-button {
       display: block;
       margin: 22px auto 0;
@@ -381,41 +384,28 @@ function App() {
       font-size: 14px;
       font-weight: 700;
     }
-
     @media print {
-      body {
-        padding: 0;
-        background: white;
-      }
-
+      body { padding: 0; background: white; }
       .document {
         max-width: none;
         padding: 15px;
         box-shadow: none;
       }
-
-      .print-button {
-        display: none;
-      }
+      .print-button { display: none; }
     }
   </style>
 </head>
 <body>
   <main class="document">
     <div class="brand">CINE<span>BOOK</span>.</div>
-
     <div class="document-label">${isTicket ? "Your movie details" : "Payment details"}</div>
     <h1>${documentTitle}</h1>
-
     <div class="booking-id">
       Demo Booking ID
       <strong>${safeBookingId}</strong>
     </div>
-
     <div class="movie-name">${safeMovie}</div>
-
     ${isTicket ? ticketRows : receiptRows}
-
     ${isTicket ? `
       <div class="decorative-code">
         <span>DEMO<br />ONLY</span>
@@ -431,19 +421,16 @@ function App() {
         <strong>${generatedDate}</strong>
       </div>
     `}
-
     <div class="demo-warning">
       <strong>DEMO ONLY</strong><br />
       This document was generated by the CineBook demonstration website.
       No real payment was processed and no actual cinema reservation was made.
       This is not a valid cinema entry ticket or proof of payment.
     </div>
-
     <div class="footer">
       Made for the love of cinema.<br />
       © 2026 CINEBOOK
     </div>
-
     <button class="print-button" onclick="window.print()">
       Print / Save as PDF
     </button>
@@ -491,9 +478,10 @@ function App() {
 
           <button
             className="sign-in-btn"
-            onClick={() => alert("Sign in will be added in a future update.")}
+            onClick={openSignIn}
           >
-            Sign In <span>↗</span>
+            {userProfile ? userProfile.name.split(" ")[0] : "Sign In"}
+            <span>↗</span>
           </button>
         </div>
       </nav>
@@ -687,6 +675,101 @@ function App() {
         <span>© 2026 CINEBOOK</span>
       </footer>
 
+      {/* SIGN IN / PROFILE MODAL */}
+      {showSignIn && (
+        <div
+          className="account-backdrop"
+          onClick={() => setShowSignIn(false)}
+        >
+          <div
+            className="account-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              className="modal-close"
+              onClick={() => setShowSignIn(false)}
+              aria-label="Close sign in"
+            >
+              ×
+            </button>
+
+            <div className="account-brand">
+              CINE<span>BOOK</span><i>.</i>
+            </div>
+
+            <span className="section-label">WELCOME TO CINEBOOK</span>
+
+            <h2>
+              {userProfile
+                ? `Welcome, ${userProfile.name.split(" ")[0]}!`
+                : "Your movie journey starts here."}
+            </h2>
+
+            <p className="account-description">
+              Create a local demo profile to personalize this page.
+            </p>
+
+            {userProfile ? (
+              <>
+                <div className="account-profile">
+                  <p>
+                    <strong>Display name:</strong> {userProfile.name}
+                  </p>
+                </div>
+
+                <button
+                  className="confirm-btn account-submit"
+                  onClick={() => setShowSignIn(false)}
+                >
+                  Continue Exploring
+                </button>
+
+                <button
+                  className="secondary-btn account-signout"
+                  onClick={handleSignOut}
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <form className="account-form" onSubmit={handleSignIn}>
+                <label htmlFor="signin-name">Display Name</label>
+
+                <input
+                  id="signin-name"
+                  type="text"
+                  placeholder="Enter a display name"
+                  value={signInName}
+                  onChange={(event) => {
+                    setSignInName(event.target.value);
+                    setSignInError("");
+                  }}
+                  maxLength={40}
+                  autoComplete="off"
+                />
+
+                {signInError && (
+                  <p className="sign-in-error">{signInError}</p>
+                )}
+
+                <button
+                  type="submit"
+                  className="confirm-btn account-submit"
+                >
+                  Continue <span>↗</span>
+                </button>
+
+                <p className="account-footnote">
+                  Demo profile only. No password or contact details are
+                  requested. Your display name stays in temporary page state
+                  and is not sent to a server.
+                </p>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
       {selectedMovie && (
         <div className="modal-backdrop" onClick={closeBooking}>
           <div
@@ -718,7 +801,6 @@ function App() {
             </div>
 
             {/* CINEMA SELECTION */}
-
             {bookingStep === "cinema" && (
               <>
                 <h3>Choose Your Cinema</h3>
@@ -763,7 +845,6 @@ function App() {
             )}
 
             {/* SHOWTIME SELECTION */}
-
             {bookingStep === "time" && (
               <>
                 <h3>Choose Showtime</h3>
@@ -804,7 +885,6 @@ function App() {
             )}
 
             {/* SEAT SELECTION */}
-
             {bookingStep === "seats" && (
               <>
                 <h3>Select Your Seats</h3>
@@ -901,7 +981,6 @@ function App() {
             )}
 
             {/* DEMO PAYMENT */}
-
             {bookingStep === "payment" && (
               <>
                 <h3>Complete Your Payment</h3>
@@ -989,7 +1068,6 @@ function App() {
             )}
 
             {/* BOOKING CONFIRMATION */}
-
             {bookingStep === "confirmed" && (
               <div className="confirmation">
                 <div className="success-icon">✓</div>

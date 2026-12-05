@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import "./App.css";
 
@@ -19,7 +20,15 @@ const cinemas = [
 ];
 
 const showtimes = ["10:00 AM", "01:30 PM", "04:00 PM", "06:30 PM", "09:30 PM"];
-const steps = [["cinema", "Cinema"], ["time", "Showtime"], ["seats", "Seats"], ["confirmed", "Confirmation"]];
+
+const steps = [
+  ["cinema", "Cinema"],
+  ["time", "Showtime"],
+  ["seats", "Seats"],
+  ["payment", "Payment"],
+  ["confirmed", "Confirmation"]
+];
+
 const categories = ["All", "Action", "Drama", "Sci-Fi", "Thriller", "Adventure", "Animation"];
 const seatPrices = { Silver: 200, Gold: 250, Premium: 300 };
 const seatRows = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -36,23 +45,30 @@ function App() {
   const [category, setCategory] = useState("All");
   const [favorites, setFavorites] = useState([]);
   const [showFavorites, setShowFavorites] = useState(false);
+
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [selectedCinema, setSelectedCinema] = useState(null);
   const [selectedTime, setSelectedTime] = useState("");
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [bookingStep, setBookingStep] = useState("cinema");
 
+  // Demo payment state
+  const [paymentMethod, setPaymentMethod] = useState("UPI");
+
   const filteredMovies = movies.filter((movie) => {
     const matchesSearch = movie.title.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === "All" || movie.genre === category;
     const matchesFavorite = !showFavorites || favorites.includes(movie.id);
+
     return matchesSearch && matchesCategory && matchesFavorite;
   });
 
   const toggleFavorite = (id) => {
-    setFavorites((previous) => previous.includes(id)
-      ? previous.filter((item) => item !== id)
-      : [...previous, id]);
+    setFavorites((previous) =>
+      previous.includes(id)
+        ? previous.filter((item) => item !== id)
+        : [...previous, id]
+    );
   };
 
   const openBooking = (movie) => {
@@ -60,6 +76,7 @@ function App() {
     setSelectedCinema(null);
     setSelectedTime("");
     setSelectedSeats([]);
+    setPaymentMethod("UPI");
     setBookingStep("cinema");
   };
 
@@ -68,53 +85,101 @@ function App() {
     setSelectedCinema(null);
     setSelectedTime("");
     setSelectedSeats([]);
+    setPaymentMethod("UPI");
     setBookingStep("cinema");
   };
 
   const toggleSeat = (seatId) => {
     if (occupiedSeats.includes(seatId)) return;
-    setSelectedSeats((previous) => previous.includes(seatId)
-      ? previous.filter((seat) => seat !== seatId)
-      : [...previous, seatId]);
+
+    setSelectedSeats((previous) =>
+      previous.includes(seatId)
+        ? previous.filter((seat) => seat !== seatId)
+        : [...previous, seatId]
+    );
   };
 
   const totalAmount = selectedSeats.reduce(
-    (total, seat) => total + seatPrices[getSeatCategory(seat[0])], 0
+    (total, seat) =>
+      total + seatPrices[getSeatCategory(seat[0])],
+    0
   );
 
   return (
     <div className="app">
       <nav className="navbar">
-        <a href="#home" className="logo">CINE<span>BOOK</span><i>.</i></a>
+        <a href="#home" className="logo">
+          CINE<span>BOOK</span><i>.</i>
+        </a>
+
         <div className="nav-links">
           <a href="#home" className="nav-active">Home</a>
           <a href="#movies">Movies</a>
           <a href="#experience">Experience</a>
         </div>
+
         <div className="nav-actions">
-          <button className="location-btn" onClick={() => alert("City selection will be added soon!")}><span>⌖</span> Bengaluru</button>
-          <button className="sign-in-btn" onClick={() => alert("Sign in will be added in a future update.")}>Sign In <span>↗</span></button>
+          <button
+            className="location-btn"
+            onClick={() => alert("City selection will be added soon!")}
+          >
+            <span>⌖</span> Bengaluru
+          </button>
+
+          <button
+            className="sign-in-btn"
+            onClick={() => alert("Sign in will be added in a future update.")}
+          >
+            Sign In <span>↗</span>
+          </button>
         </div>
       </nav>
 
       <section className="hero" id="home">
         <div className="hero-background" />
         <div className="hero-gradient" />
+
         <div className="hero-content">
-          <div className="hero-badge"><span className="live-dot" /> YOUR CINEMA DESTINATION</div>
-          <h1>Stories that<br />stay <span>with you.</span></h1>
-          <p>Discover extraordinary movies, explore unforgettable stories and make every movie night special.</p>
-          <div className="hero-buttons">
-            <a href="#movies" className="primary-btn">Explore Movies <span>↗</span></a>
-            <a href="#experience" className="secondary-btn">Discover more</a>
+          <div className="hero-badge">
+            <span className="live-dot" /> YOUR CINEMA DESTINATION
           </div>
+
+          <h1>
+            Stories that<br />stay <span>with you.</span>
+          </h1>
+
+          <p>
+            Discover extraordinary movies, explore unforgettable stories
+            and make every movie night special.
+          </p>
+
+          <div className="hero-buttons">
+            <a href="#movies" className="primary-btn">
+              Explore Movies <span>↗</span>
+            </a>
+            <a href="#experience" className="secondary-btn">
+              Discover more
+            </a>
+          </div>
+
           <div className="hero-stats">
-            <div><strong>08+</strong><span>Featured movies</span></div>
-            <div><strong>4.8<span className="star">★</span></strong><span>Movie experience</span></div>
+            <div>
+              <strong>08+</strong>
+              <span>Featured movies</span>
+            </div>
+            <div>
+              <strong>4.8<span className="star">★</span></strong>
+              <span>Movie experience</span>
+            </div>
           </div>
         </div>
+
         <div className="hero-side-text">THE ART OF CINEMA</div>
-        <div className="hero-bottom"><span>YOUR NEXT STORY STARTS HERE</span><span>01 / 08</span></div>
+
+        <div className="hero-bottom">
+          <span>YOUR NEXT STORY STARTS HERE</span>
+          <span>01 / 08</span>
+        </div>
       </section>
 
       <main className="movie-section" id="movies">
@@ -124,7 +189,11 @@ function App() {
             <h2>Discover <span>movies.</span></h2>
             <p>Find your next favourite story on the big screen.</p>
           </div>
-          <button className={showFavorites ? "favorites-filter active" : "favorites-filter"} onClick={() => setShowFavorites(!showFavorites)}>
+
+          <button
+            className={showFavorites ? "favorites-filter active" : "favorites-filter"}
+            onClick={() => setShowFavorites(!showFavorites)}
+          >
             ♡ {showFavorites ? "All Movies" : "My Favorites"}
           </button>
         </div>
@@ -132,14 +201,27 @@ function App() {
         <div className="movie-tools">
           <div className="search-container">
             <span className="search-icon">⌕</span>
-            <input type="text" placeholder="Search for a movie..." value={search} onChange={(e) => setSearch(e.target.value)} />
+
+            <input
+              type="text"
+              placeholder="Search for a movie..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+
             <span className="search-shortcut">SEARCH</span>
           </div>
         </div>
 
         <div className="category-row">
           {categories.map((item) => (
-            <button key={item} onClick={() => setCategory(item)} className={category === item ? "category-btn selected" : "category-btn"}>{item}</button>
+            <button
+              key={item}
+              onClick={() => setCategory(item)}
+              className={category === item ? "category-btn selected" : "category-btn"}
+            >
+              {item}
+            </button>
           ))}
         </div>
 
@@ -147,16 +229,39 @@ function App() {
           {filteredMovies.map((movie) => (
             <article className="movie-card" key={movie.id}>
               <div className="poster-container">
-                <img src={movie.image} alt={movie.title} className="movie-poster" loading="lazy" />
+                <img
+                  src={movie.image}
+                  alt={movie.title}
+                  className="movie-poster"
+                  loading="lazy"
+                />
+
                 <div className="poster-shade" />
+
                 <span className="movie-rating">★ {movie.rating}</span>
-                <button className={favorites.includes(movie.id) ? "favorite-btn liked" : "favorite-btn"} onClick={() => toggleFavorite(movie.id)} aria-label="Toggle favourite">
+
+                <button
+                  className={favorites.includes(movie.id) ? "favorite-btn liked" : "favorite-btn"}
+                  onClick={() => toggleFavorite(movie.id)}
+                  aria-label="Toggle favourite"
+                >
                   {favorites.includes(movie.id) ? "♥" : "♡"}
                 </button>
-                <button className="poster-book-btn" onClick={() => openBooking(movie)}>Book Tickets <span>↗</span></button>
+
+                <button
+                  className="poster-book-btn"
+                  onClick={() => openBooking(movie)}
+                >
+                  Book Tickets <span>↗</span>
+                </button>
               </div>
+
               <div className="movie-details">
-                <div><h3>{movie.title}</h3><p>{movie.genre}<span> • </span>{movie.language}</p></div>
+                <div>
+                  <h3>{movie.title}</h3>
+                  <p>{movie.genre}<span> • </span>{movie.language}</p>
+                </div>
+
                 <span className="movie-duration">{movie.duration}</span>
               </div>
             </article>
@@ -165,100 +270,195 @@ function App() {
 
         {filteredMovies.length === 0 && (
           <div className="no-results">
-            <span>✦</span><h3>No movies found</h3><p>Try another movie name or category.</p>
-            <button onClick={() => { setSearch(""); setCategory("All"); setShowFavorites(false); }}>Clear filters</button>
+            <span>✦</span>
+            <h3>No movies found</h3>
+            <p>Try another movie name or category.</p>
+
+            <button
+              onClick={() => {
+                setSearch("");
+                setCategory("All");
+                setShowFavorites(false);
+              }}
+            >
+              Clear filters
+            </button>
           </div>
         )}
-        <div className="movie-footer"><span>SHOWING {filteredMovies.length} MOVIES</span><span>MORE STORIES. MORE EXPERIENCES.</span></div>
+
+        <div className="movie-footer">
+          <span>SHOWING {filteredMovies.length} MOVIES</span>
+          <span>MORE STORIES. MORE EXPERIENCES.</span>
+        </div>
       </main>
 
       <section className="experience-section" id="experience">
         <div className="experience-glow" />
+
         <div className="experience-content">
           <span className="section-label">THE CINEBOOK EXPERIENCE</span>
-          <h2>Not just watching.<br /><span>Feeling every moment.</span></h2>
-          <p>From the first frame to the final credits, make every moment count.</p>
-          <a href="#movies" className="primary-btn">Find your movie ↗</a>
+
+          <h2>
+            Not just watching.<br />
+            <span>Feeling every moment.</span>
+          </h2>
+
+          <p>
+            From the first frame to the final credits, make every moment count.
+          </p>
+
+          <a href="#movies" className="primary-btn">
+            Find your movie ↗
+          </a>
         </div>
+
         <div className="experience-symbol">C</div>
       </section>
 
       <footer className="footer">
-        <a href="#home" className="logo">CINE<span>BOOK</span><i>.</i></a>
+        <a href="#home" className="logo">
+          CINE<span>BOOK</span><i>.</i>
+        </a>
+
         <p>Made for the love of cinema.</p>
         <span>© 2026 CINEBOOK</span>
       </footer>
 
       {selectedMovie && (
         <div className="modal-backdrop" onClick={closeBooking}>
-          <div className="booking-modal booking-flow-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="booking-modal booking-flow-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="modal-top">
               <div>
                 <h2>{selectedMovie.title}</h2>
-                <div className="muted" style={{ fontSize: 13 }}>{selectedMovie.genre} · ⭐ {selectedMovie.rating}</div>
+                <div className="muted" style={{ fontSize: 13 }}>
+                  {selectedMovie.genre} · ⭐ {selectedMovie.rating}
+                </div>
               </div>
-              <button className="modal-close" onClick={closeBooking}>×</button>
+
+              <button className="modal-close" onClick={closeBooking}>
+                ×
+              </button>
             </div>
- 
+
             <div className="step-indicator">
               {steps.map(([step, label]) => (
-                <div key={step} className={`step-pill ${bookingStep === step ? "current" : ""}`}>{label}</div>
+                <div
+                  key={step}
+                  className={`step-pill ${bookingStep === step ? "current" : ""}`}
+                >
+                  {label}
+                </div>
               ))}
             </div>
- 
+
+            {/* CINEMA SELECTION */}
+
             {bookingStep === "cinema" && (
               <>
                 <h3>Choose Your Cinema</h3>
                 <p className="muted">Select a cinema to continue booking.</p>
+
                 <div className="cinema-list">
                   {cinemas.map((cinema) => (
-                    <button key={cinema.id} className={`cinema-card ${selectedCinema?.id === cinema.id ? "selected" : ""}`} onClick={() => setSelectedCinema(cinema)}>
+                    <button
+                      key={cinema.id}
+                      className={`cinema-card ${selectedCinema?.id === cinema.id ? "selected" : ""}`}
+                      onClick={() => setSelectedCinema(cinema)}
+                    >
                       <div>
                         <h3>🎬 {cinema.name}</h3>
                         <p>📍 {cinema.area} · {cinema.location}</p>
-                        <p style={{ marginTop: 6 }}>🎞️ {cinema.screens} screens</p>
+                        <p style={{ marginTop: 6 }}>
+                          🎞️ {cinema.screens} screens
+                        </p>
                       </div>
-                      <span className="cinema-arrow">{selectedCinema?.id === cinema.id ? "✓" : "›"}</span>
+
+                      <span className="cinema-arrow">
+                        {selectedCinema?.id === cinema.id ? "✓" : "›"}
+                      </span>
                     </button>
                   ))}
                 </div>
+
                 <div className="modal-actions">
-                  <button className="secondary-btn" onClick={closeBooking}>Cancel</button>
-                  <button className="confirm-btn" disabled={!selectedCinema} onClick={() => setBookingStep("time")}>Continue</button>
+                  <button className="secondary-btn" onClick={closeBooking}>
+                    Cancel
+                  </button>
+
+                  <button
+                    className="confirm-btn"
+                    disabled={!selectedCinema}
+                    onClick={() => setBookingStep("time")}
+                  >
+                    Continue
+                  </button>
                 </div>
               </>
             )}
- 
+
+            {/* SHOWTIME SELECTION */}
+
             {bookingStep === "time" && (
               <>
                 <h3>Choose Showtime</h3>
-                <p className="muted">Cinema: {selectedCinema?.name} · {selectedCinema?.area}</p>
+
+                <p className="muted">
+                  Cinema: {selectedCinema?.name} · {selectedCinema?.area}
+                </p>
+
                 <div className="time-options">
                   {showtimes.map((time) => (
-                    <button key={time} className={`time-btn ${selectedTime === time ? "selected" : ""}`} onClick={() => setSelectedTime(time)}>{time}</button>
+                    <button
+                      key={time}
+                      className={`time-btn ${selectedTime === time ? "selected" : ""}`}
+                      onClick={() => setSelectedTime(time)}
+                    >
+                      {time}
+                    </button>
                   ))}
                 </div>
+
                 <div className="modal-actions">
-                  <button className="secondary-btn" onClick={() => setBookingStep("cinema")}>Back</button>
-                  <button className="confirm-btn" disabled={!selectedTime} onClick={() => setBookingStep("seats")}>Continue</button>
+                  <button
+                    className="secondary-btn"
+                    onClick={() => setBookingStep("cinema")}
+                  >
+                    Back
+                  </button>
+
+                  <button
+                    className="confirm-btn"
+                    disabled={!selectedTime}
+                    onClick={() => setBookingStep("seats")}
+                  >
+                    Continue
+                  </button>
                 </div>
               </>
             )}
- 
+
+            {/* SEAT SELECTION */}
+
             {bookingStep === "seats" && (
               <>
                 <h3>Select Your Seats</h3>
-                <p className="muted">{selectedCinema?.name} · {selectedTime}</p>
- 
+
+                <p className="muted">
+                  {selectedCinema?.name} · {selectedTime}
+                </p>
+
                 <div className="seat-screen">SCREEN THIS WAY</div>
- 
+
                 <div className="seat-grid">
                   {seatRows.flatMap((row) =>
                     Array.from({ length: 8 }, (_, index) => {
                       const seatId = `${row}${index + 1}`;
                       const occupied = occupiedSeats.includes(seatId);
                       const selected = selectedSeats.includes(seatId);
- 
+
                       return (
                         <button
                           key={seatId}
@@ -273,84 +473,225 @@ function App() {
                     })
                   )}
                 </div>
- 
+
                 <div className="seat-legend">
-                  <div className="legend-item"><span className="legend-box" style={{ background: "#ffe0e5", border: "1px solid #ff9aaa" }}></span> Available</div>
-                  <div className="legend-item"><span className="legend-box" style={{ background: "#e63956" }}></span> Selected</div>
-                  <div className="legend-item"><span className="legend-box" style={{ background: "#777780" }}></span> Occupied</div>
+                  <div className="legend-item">
+                    <span className="legend-box" style={{ background: "#ffe0e5", border: "1px solid #ff9aaa" }} />
+                    Available
+                  </div>
+
+                  <div className="legend-item">
+                    <span className="legend-box" style={{ background: "#e63956" }} />
+                    Selected
+                  </div>
+
+                  <div className="legend-item">
+                    <span className="legend-box" style={{ background: "#777780" }} />
+                    Occupied
+                  </div>
                 </div>
- 
+
                 <div className="price-info">
                   <span>Silver: ₹200</span>
                   <span>Gold: ₹250</span>
                   <span>Premium: ₹300</span>
                 </div>
- 
+
                 <div className="booking-summary">
                   <h3>Booking Summary</h3>
+
                   <div className="summary-row">
                     <span>Selected seats</span>
-                    <strong>{selectedSeats.length ? selectedSeats.join(", ") : "None"}</strong>
+                    <strong>
+                      {selectedSeats.length ? selectedSeats.join(", ") : "None"}
+                    </strong>
                   </div>
+
                   <div className="summary-row">
                     <span>Total tickets</span>
                     <strong>{selectedSeats.length}</strong>
                   </div>
+
                   <div className="summary-row total">
                     <span>Total Amount</span>
                     <strong>₹{totalAmount}</strong>
                   </div>
                 </div>
- 
+
                 <div className="modal-actions">
-                  <button className="secondary-btn" onClick={() => setBookingStep("time")}>Back</button>
-                  <button className="confirm-btn" disabled={selectedSeats.length === 0} onClick={() => setBookingStep("confirmed")}>Confirm Booking</button>
+                  <button
+                    className="secondary-btn"
+                    onClick={() => setBookingStep("time")}
+                  >
+                    Back
+                  </button>
+
+                  <button
+                    className="confirm-btn"
+                    disabled={selectedSeats.length === 0}
+                    onClick={() => setBookingStep("payment")}
+                  >
+                    Continue to Payment
+                  </button>
                 </div>
               </>
             )}
- 
+
+            {/* DEMO PAYMENT */}
+
+            {bookingStep === "payment" && (
+              <>
+                <h3>Complete Your Payment</h3>
+
+                <p className="muted">
+                  Review your booking and select a demo payment method.
+                </p>
+
+                <div className="booking-summary">
+                  <h3>Payment Summary</h3>
+
+                  <div className="summary-row">
+                    <span>Movie</span>
+                    <strong>{selectedMovie.title}</strong>
+                  </div>
+
+                  <div className="summary-row">
+                    <span>Cinema</span>
+                    <strong>{selectedCinema?.name}</strong>
+                  </div>
+
+                  <div className="summary-row">
+                    <span>Showtime</span>
+                    <strong>{selectedTime}</strong>
+                  </div>
+
+                  <div className="summary-row">
+                    <span>Seats</span>
+                    <strong>{selectedSeats.join(", ")}</strong>
+                  </div>
+
+                  <div className="summary-row">
+                    <span>Total tickets</span>
+                    <strong>{selectedSeats.length}</strong>
+                  </div>
+
+                  <div className="summary-row total">
+                    <span>Total Payable</span>
+                    <strong>₹{totalAmount}</strong>
+                  </div>
+                </div>
+
+                <h3>Select Payment Method</h3>
+
+                <div className="payment-options">
+                  {["UPI", "Card", "Net Banking"].map((method) => (
+                    <button
+                      key={method}
+                      type="button"
+                      className={`payment-option ${paymentMethod === method ? "selected" : ""}`}
+                      onClick={() => setPaymentMethod(method)}
+                    >
+                      <span>
+                        {method === "UPI" ? "📱" : method === "Card" ? "💳" : "🏦"}
+                      </span>
+
+                      {method}
+
+                      {paymentMethod === method && <span>✓</span>}
+                    </button>
+                  ))}
+                </div>
+
+                <p className="demo-payment-note">
+                  Demo payment only. No real transaction or payment details are required.
+                </p>
+
+                <div className="modal-actions">
+                  <button
+                    className="secondary-btn"
+                    onClick={() => setBookingStep("seats")}
+                  >
+                    Back
+                  </button>
+
+                  <button
+                    className="confirm-btn"
+                    disabled={!paymentMethod}
+                    onClick={() => setBookingStep("confirmed")}
+                  >
+                    Pay ₹{totalAmount}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* BOOKING CONFIRMATION */}
+
             {bookingStep === "confirmed" && (
               <div className="confirmation">
                 <div className="success-icon">✓</div>
-                <h2>Seats selected!</h2>
-                <p>Your demo booking has been completed successfully.</p>
- 
+
+                <h2>Payment Successful!</h2>
+
+                <p>
+                  Your demo payment was successful. Your booking is confirmed.
+                </p>
+
                 <div className="booking-summary">
                   <div className="summary-row">
                     <span>Movie</span>
                     <strong>{selectedMovie.title}</strong>
                   </div>
+
                   <div className="summary-row">
                     <span>Cinema</span>
                     <strong>{selectedCinema?.name}</strong>
                   </div>
+
                   <div className="summary-row">
                     <span>Location</span>
                     <strong>{selectedCinema?.area}</strong>
                   </div>
+
                   <div className="summary-row">
                     <span>Showtime</span>
                     <strong>{selectedTime}</strong>
                   </div>
+
                   <div className="summary-row">
                     <span>Seats</span>
                     <strong>{selectedSeats.join(", ")}</strong>
                   </div>
+
                   <div className="summary-row">
                     <span>Tickets</span>
                     <strong>{selectedSeats.length}</strong>
                   </div>
+
+                  <div className="summary-row">
+                    <span>Payment Method</span>
+                    <strong>{paymentMethod}</strong>
+                  </div>
+
                   <div className="summary-row total">
-                    <span>Total amount</span>
+                    <span>Total Amount</span>
                     <strong>₹{totalAmount}</strong>
                   </div>
                 </div>
- 
-                <p className="muted">This is a demonstration only. No real payment or reservation was made.</p>
-                <button className="confirm-btn" style={{ marginTop: 20 }} onClick={closeBooking}>Done</button>
+
+                <p className="muted">
+                  Demo transaction only. No real money was charged and no actual reservation was made.
+                </p>
+
+                <button
+                  className="confirm-btn"
+                  style={{ marginTop: 20 }}
+                  onClick={closeBooking}
+                >
+                  Done
+                </button>
               </div>
             )}
- 
           </div>
         </div>
       )}
@@ -359,4 +700,3 @@ function App() {
 }
 
 export default App;
-

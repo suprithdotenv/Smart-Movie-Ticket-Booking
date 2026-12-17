@@ -89,4 +89,24 @@ public class BookingService {
             booking.displayBooking();
         }
     }
+
+    // Overloaded version: shows only the bookings of one customer
+    public void displayBookingHistory(int customerId) {
+
+        boolean found = false;
+
+        for (Booking booking : bookings) {
+
+            Customer customer = booking.getCustomer();
+
+            if (customer.getCustomerId() == customerId) {
+                booking.displayBooking();
+                found = true;
+            }
+        }
+
+        if (!found)
+            System.out.println(
+                    "No bookings found for this customer.");
+    }
 }

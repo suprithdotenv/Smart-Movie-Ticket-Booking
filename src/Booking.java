@@ -18,6 +18,10 @@ public class Booking {
         this.amount = amount;
     }
 
+    public Customer getCustomer() {
+        return customer;
+    }
+
     // Display booking details
     public void displayBooking() {
 

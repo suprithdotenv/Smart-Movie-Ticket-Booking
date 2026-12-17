@@ -26,10 +26,7 @@ public class Main {
             System.out.println("4. Book Ticket");
             System.out.println("5. Booking History");
             System.out.println("6. Exit");
-            System.out.print("Enter your choice: ");
-
-            choice = sc.nextInt();
-            sc.nextLine();
+            choice = readInt(sc, "Enter your choice: ");
 
             switch (choice) {
                 case 1:
@@ -65,9 +62,7 @@ public class Main {
                     break;
 
                 case 4:
-                    System.out.print("Enter customer ID: ");
-                    int id = sc.nextInt();
-                    sc.nextLine();
+                    int id = readInt(sc, "Enter customer ID: ");
 
                     System.out.print("Enter name: ");
                     String name = sc.nextLine();
@@ -79,8 +74,7 @@ public class Main {
 
                     service.displayShows();
 
-                    System.out.print("Enter Show ID: ");
-                    int showId = sc.nextInt();
+                    int showId = readInt(sc, "Enter Show ID: ");
 
                     Show selectedShow = service.findShow(showId);
 
@@ -91,9 +85,7 @@ public class Main {
 
                     selectedShow.displaySeats();
 
-                    System.out.print("Select seat number: ");
-                    int seat = sc.nextInt();
-                    sc.nextLine();
+                    int seat = readInt(sc, "Select seat number: ");
 
                     PaymentMethod payment = new UpiPayment();
 
@@ -101,7 +93,13 @@ public class Main {
                     break;
 
                 case 5:
-                    service.displayBookingHistory();
+                    int historyId = readInt(sc,
+                        "Enter customer ID (0 for all bookings): ");
+
+                    if (historyId == 0)
+                        service.displayBookingHistory();
+                    else
+                        service.displayBookingHistory(historyId);
                     break;
 
                 case 6:
@@ -115,5 +113,18 @@ public class Main {
         } while (choice != 6);
 
         sc.close();
+    }
+
+    /** Reads a whole number, repeating until it is valid. */
+    private static int readInt(Scanner sc, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+
+            try {
+                return Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a whole number.");
+            }
+        }
     }
 }
